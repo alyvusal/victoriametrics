@@ -1,0 +1,19 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAlert
+metadata:
+  name: vmalert
+  namespace: monitoring
+spec:
+  datasource:
+    url: "http://vminsert-vmcluster.monitoring.svc.cluster.local:8481/select/0/prometheus"
+  remoteWrite:
+    url: "http://vminsert-vmcluster.monitoring.svc.cluster.local:8480/insert/0/prometheus"
+  remoteRead:
+    url: "http://vminsert-vmcluster.monitoring.svc.cluster.local:8481/select/0/prometheus"
+  notifier:
+    url: "http://vmalertmanager-demo.vm.svc:9093"  # alertmanager url
+  evaluationInterval: "30s"
+  selectAllByDefault: true
+  # for accessing to vmalert via vmauth with path prefix
+  extraArgs:
+    http.pathPrefix: /vmalert

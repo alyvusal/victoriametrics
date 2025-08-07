@@ -1,0 +1,66 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAgent
+metadata:
+  name: vmagent
+  namespace: monitoring
+spec:
+  # select all scrape objects in the cluster
+  selectAllByDefault: true
+  # or select all scrape objects in specific namespace (monitoring)
+  # serviceScrapeNamespaceSelector:
+  #   matchLabels:
+  #     kubernetes.io/metadata.name: monitoring
+  # podScrapeNamespaceSelector:
+  #   matchLabels:
+  #     kubernetes.io/metadata.name: monitoring
+  # podScrapeSelector:
+  #   matchLabels:
+  #     kubernetes.io/metadata.name: monitoring
+  # serviceScrapeSelector:
+  #   matchLabels:
+  #     kubernetes.io/metadata.name: monitoring
+  # nodeScrapeSelector:
+  #   matchLabels:
+  #     kubernetes.io/metadata.name: monitoring
+  # nodeScrapeNamespaceSelector:
+  #   matchLabels:
+  #     kubernetes.io/metadata.name: monitoring
+  # staticScrapeSelector:
+  #   matchLabels:
+  #     kubernetes.io/metadata.name: monitoring
+  # staticScrapeNamespaceSelector:
+  #   matchLabels:
+  #     kubernetes.io/metadata.name: monitoring
+  # Replication:
+  scrapeInterval: 30s
+  replicaCount: 1
+  # StatefulMode:
+  statefulMode: true
+  statefulStorage:
+    volumeClaimTemplate:
+      spec:
+        resources:
+            requests:
+              storage: 10Gi
+  # Sharding
+  shardCount: 5
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - podAffinityTerm:
+            labelSelector:
+              matchLabels:
+                shard-num: '%SHARD_NUM%'
+            topologyKey: kubernetes.io/hostname
+  # for inline scrape configs
+  # https://docs.victoriametrics.com/operator/resources/vmagent/#define-additional-scrape-configuration-as-a-kubernetes-secret
+  # Relabeling:
+  # https://docs.victoriametrics.com/operator/resources/vmagent/#relabeling
+  externalLabels:
+    clusterid: cluster_1
+  remoteWrite:
+    # https://docs.victoriametrics.com/cluster-victoriametrics/#url-format
+    - url: "http://vminsert-vmcluster.monitoring.svc.cluster.local:8480/insert/0/prometheus/api/v1/write"
+      # urlRelabelConfig:
+      #   name: "vmagent-relabel"
+      #   key: "target-1-relabel.yaml"

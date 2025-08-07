@@ -1,0 +1,52 @@
+vmsingle:
+  enabled: false
+
+vmcluster:
+  enabled: true
+  ingress:  # currently ui have just link to docs for these components
+    storage:
+      enabled: false
+      ingressClassName: nginx
+      hosts: [vm-storage-192.168.0.100.nip.io]
+      pathType: Prefix
+    select:
+      enabled: false
+      ingressClassName: nginx
+      hosts: [vm-select-192.168.0.100.nip.io]
+      pathType: Prefix
+    insert:
+      enabled: false
+      ingressClassName: nginx
+      hosts: [vm-insert-192.168.0.100.nip.io]
+      pathType: Prefix
+
+# original alertmanager
+alertmanager:
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hosts: [alertmanager-192.168.0.100.nip.io]
+    pathType: Prefix
+
+# like alertmanager
+vmalert:
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hosts: [vmalert-192.168.0.100.nip.io]
+    pathType: Prefix
+
+# like prometheus, hold scrape configs
+vmagent:
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hosts: [vmagent-192.168.0.100.nip.io]
+    pathType: Prefix
+
+grafana:
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hosts: [grafana-192.168.0.100.nip.io]
+    pathType: Prefix
